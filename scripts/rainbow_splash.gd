@@ -3,21 +3,31 @@ extends Node2D
 
 const SEGMENTS: int = 64
 
+## Final ring expansion radius at the end of the splash lifetime.
 @export var max_radius: float = 120.0
+## Duration before a splash is removed from the pool.
 @export var lifetime: float = 0.6
+## Maximum number of concurrent splashes; oldest is evicted on overflow.
 @export var pool_size: int = 16
+## Speed of the animated rainbow hue shift over each splash's lifetime.
 @export var hue_speed: float = 1.0
+## Angular frequency of the wavy ring edge.
 @export var wave_count: float = 8.0
+## Maximum wave displacement; scaled down as the splash expands.
 @export var wave_amplitude: float = 12.0
+## Number of concentric rings drawn per splash.
 @export var ring_count: int = 3
+## Core stroke width; the glow layer uses 2.2× this value.
 @export var ring_thickness: float = 8.0
 
+## Active splash pool entries: { position, age, hue_offset }.
 var _active: Array[Dictionary] = []
 
 
 func _input(event: InputEvent) -> void:
 	var should_spawn := false
 
+	# Keys spawn on press (ignore echo); any mouse button press also spawns.
 	if event is InputEventKey:
 		var key_event := event as InputEventKey
 		should_spawn = key_event.pressed and not key_event.echo
@@ -45,6 +55,7 @@ func _process(delta: float) -> void:
 
 
 func _spawn_splash(at_position: Vector2) -> void:
+	# Drop the oldest splash when the pool is full.
 	if _active.size() >= pool_size:
 		_active.remove_at(0)
 
@@ -64,6 +75,7 @@ func _draw_splash(splash: Dictionary) -> void:
 	var center: Vector2 = splash["position"]
 	var progress: float = splash["age"] / lifetime
 	var hue_offset: float = splash["hue_offset"]
+	# Alpha stays opaque until 60% of lifetime, then fades over the final 40%.
 	var fade: float = clampf(1.0 - (progress - 0.6) / 0.4, 0.0, 1.0)
 
 	for ring_i in ring_count:
@@ -75,6 +87,7 @@ func _draw_splash(splash: Dictionary) -> void:
 		draw_polyline_colors(points, glow_colors, ring_thickness * 2.2, true)
 		draw_polyline_colors(points, colors, ring_thickness, true)
 
+	# Brief bright flash at the center during the first quarter of the lifetime.
 	if progress < 0.25:
 		var core_radius: float = max_radius * 0.15 * (1.0 - progress / 0.25)
 		var core_hue: float = fmod(hue_offset + progress * hue_speed * 0.2, 1.0)

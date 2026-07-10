@@ -19,3 +19,5 @@ min_point_distance = 1.0
 
 [node name="RainbowSplash" type="Node2D" parent="." unique_id=1635134370]
 script = ExtResource("2_splash")
+wave_count = 16.0
+ring_count = 5
