@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://cxpjvbfr27fot"]
 
 [ext_resource type="Script" uid="uid://c6txmj7qbe5hv" path="res://scripts/rainbow_trail.gd" id="1_trail"]
+[ext_resource type="Script" uid="uid://qnq0w1vycgux" path="res://scripts/rainbow_splash.gd" id="2_splash"]
 
 [node name="Main" type="Control" unique_id=873644040]
 layout_mode = 3
@@ -15,3 +16,6 @@ script = ExtResource("1_trail")
 max_points = 256
 fading_lifetime = 1.0
 min_point_distance = 1.0
+
+[node name="RainbowSplash" type="Node2D" parent="." unique_id=1635134370]
+script = ExtResource("2_splash")
