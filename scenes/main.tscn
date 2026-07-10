@@ -12,3 +12,6 @@ grow_vertical = 2
 
 [node name="RainbowTrail" type="Node2D" parent="." unique_id=582624450]
 script = ExtResource("1_trail")
+max_points = 256
+fading_lifetime = 1.0
+min_point_distance = 1.0
